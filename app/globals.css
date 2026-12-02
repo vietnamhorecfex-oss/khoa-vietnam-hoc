@@ -29,7 +29,8 @@ h1{font-weight:800;font-size:clamp(20px,3.05vw,62px);line-height:1.1;margin-top:
 h1 em{font-family:var(--serif);font-weight:800;text-transform:uppercase;
   background:linear-gradient(90deg,#d4f58a,#7fdc9c 60%,#5fd0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{font-family:var(--serif);font-style:italic;color:#d6f3d2;font-size:clamp(13px,1.35vw,26px);margin-top:.4vh;opacity:.9}
-.tools{position:absolute;right:0;top:0;display:flex;gap:8px;align-items:center}
+.tools{position:absolute;right:0;top:0;display:flex;gap:8px;align-items:center;opacity:0;transition:opacity .3s}
+header:hover .tools,.tools:focus-within,.tools:has(.live.local){opacity:1}
 .live{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;border:1px solid rgba(255,140,120,.4);background:rgba(120,30,20,.25);font-size:12px;letter-spacing:.25em;font-weight:600}
 .live i{width:8px;height:8px;border-radius:50%;background:#ff6b5b;animation:blink 1.4s infinite}
 .live.local{border-color:rgba(244,207,106,.45);background:rgba(120,90,20,.25)} .live.local i{background:var(--gold)}
@@ -124,7 +125,7 @@ body.final .total span{margin-left:0;display:block;max-width:22vw}
 }
 
 /* ===== Khung thông tin gọn, nhường chỗ cho cây ===== */
-.col.l{width:clamp(110px,8.6vw,190px)}
+.col.l{width:clamp(150px,15vw,340px)}
 .col.r{width:clamp(190px,14.5vw,310px);height:auto}
 .col .card{padding:1.1vh .7vw;border-radius:18px;background:rgba(3,16,13,.42);border-color:rgba(190,255,200,.11);box-shadow:none}
 .qrwrap{padding:7%;border-radius:12px;box-shadow:0 0 0 3px rgba(201,242,122,.22),0 0 24px rgba(160,255,150,.22)}
@@ -141,7 +142,7 @@ body.final .total span{margin-left:0;display:block;max-width:22vw}
 /* lá có tên */
 .leaf text{fill:#fff;stroke:rgba(4,40,16,.85);stroke-width:2.2px;paint-order:stroke;stroke-linejoin:round}
 .leaf.fresh .pop{animation:popBig 6.8s cubic-bezier(.2,1.1,.4,1) both}
-@keyframes popBig{0%{transform:scale(0) rotate(-30deg);opacity:0}7%{transform:scale(2.5);opacity:1}11%{transform:scale(2.2)}74%{transform:scale(2.2)}100%{transform:scale(1)}}
+@keyframes popBig{0%{transform:scale(0) rotate(-30deg);opacity:0}7%{transform:scale(1.9);opacity:1}11%{transform:scale(1.7)}74%{transform:scale(1.7)}100%{transform:scale(1)}}
 .halo{animation:halo .7s ease-in-out 8 alternate,haloOut 1s 5.6s forwards}
 @keyframes halo{from{opacity:.3}to{opacity:1}} @keyframes haloOut{to{opacity:0}}
 .rays2{transform-box:fill-box;transform-origin:center;animation:rays2 5.6s linear both}
@@ -162,7 +163,8 @@ body.final .total span{margin-left:0;display:block;max-width:22vw}
 .fc input,.fc textarea{width:100%;font:inherit;font-size:16px;padding:13px 14px;border:1.5px solid #cfe0d1;border-radius:14px;background:#f8fbf8;color:#12301c;outline:none;transition:.15s}
 .fc input:focus,.fc textarea:focus{border-color:#2f9e55;box-shadow:0 0 0 4px rgba(47,158,85,.15);background:#fff}
 .fc textarea{resize:vertical;min-height:92px}
-.hint{font-size:12px;color:#6f8a76;text-align:right;margin-top:4px}
+.hint{font-size:12px;color:#4f6b57;text-align:right;margin-top:4px}
+.fc input:invalid,.fc textarea:invalid{border-color:#b3261e}
 .err{color:#b3261e;font-size:14px;margin-top:12px;min-height:1.2em}
 .go{width:100%;margin-top:14px;padding:16px;border:0;border-radius:99px;font-weight:800;font-size:17px;letter-spacing:.04em;color:#0c2a16;cursor:pointer;
   background:linear-gradient(90deg,#f4cf6a,#b9f078);box-shadow:0 10px 24px rgba(120,190,60,.35)}
@@ -178,5 +180,5 @@ body.final .total span{margin-left:0;display:block;max-width:22vw}
 .ok .no b{font-size:30px;color:#1f8a4c;margin-left:6px}
 .ok p{font-size:17px;line-height:1.5}
 .again{margin-top:18px;padding:13px 26px;border-radius:99px;border:1.5px solid #cfe0d1;background:#fff;color:#1f6d3f;font-weight:700;font-size:15px;cursor:pointer}
-.fnote{font-size:12px;color:#6f8a76;text-align:center;margin-top:14px}
+.fnote{font-size:12px;color:#4f6b57;text-align:center;margin-top:14px}
 .fnote a{color:#1f6d3f}

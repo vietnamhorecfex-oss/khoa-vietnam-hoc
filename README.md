@@ -11,7 +11,7 @@ Next.js + Neon. Màn hình lớn hiển thị cây; điện thoại quét QR đ�
 
 ## Đường dẫn
 
-- `/` hoặc `/#cay` — màn hình lớn (phím **D** lá thử, **T** tổng kết, **F** toàn màn hình)
+- `/` hoặc `/#cay` — màn hình lớn (phím **T** tổng kết, **F** toàn màn hình; rê chuột lên đầu trang để hiện nút)
 - `/#ky` — form gửi ý tưởng (QR trỏ vào đây; điện thoại < 640px tự vào form)
 - `/#tong-ket` — màn tổng kết, `/#demo` — tự thêm lá thử
 

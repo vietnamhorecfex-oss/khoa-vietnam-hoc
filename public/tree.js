@@ -150,7 +150,7 @@ function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s
 const ci = e => { const h = hash(e.id); return h % 6 === 0 ? 4 : h % 4; };
 const colorOf = e => LG[ci(e)][0];
 function nameLines(name){
-  const w = name.trim().split(/\s+/); if (name.length <= 10 || w.length === 1) return [name];
+  const w = name.trim().split(/\s+/).slice(-3); name = w.join(' ');   // tên dài quá thì chữ trên lá nhỏ không đọc được if (name.length <= 10 || w.length === 1) return [name];
   let best = 1, bd = 1e9; for (let i = 1; i < w.length; i++){ const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length); if (d < bd){ bd = d; best = i; } }
   return [w.slice(0, best).join(' '), w.slice(best).join(' ')];
 }
@@ -371,15 +371,17 @@ async function submitEntry(o){
   if (!r.ok) throw r.status;
   const {no} = await r.json(); cid = ''; load(); return no;
 }
-$('f').addEventListener('input', () => cid = '');
+$('f').addEventListener('input', e => { cid = ''; e.target.setCustomValidity(''); $('err').textContent = ''; });
+// bong bóng lỗi của trình duyệt hiện ngay cạnh ô; err vẫn ghi lại cho trình đọc màn hình
+function need(id, msg){ $('err').textContent = msg; $(id).setCustomValidity(msg); $(id).reportValidity(); $(id).focus(); }
 
 /* ================= FORM ================= */
 $('iMsg').addEventListener('input', e => $('cc').textContent = e.target.value.length);
 $('f').addEventListener('submit', async ev => {
   ev.preventDefault();
   const name = clean($('iName').value, 40), err = $('err'), go = $('go');
-  if (!name){ err.textContent = 'Vui lòng nhập họ và tên.'; $('iName').focus(); return; }
-  if (!clean($('iMsg').value, 300)){ err.textContent = 'Vui lòng nhập ý tưởng của bạn.'; $('iMsg').focus(); return; }
+  if (!name) return need('iName', 'Vui lòng nhập họ và tên.');
+  if (!clean($('iMsg').value, 300)) return need('iMsg', 'Vui lòng nhập ý tưởng của bạn.');
   err.textContent = ''; go.disabled = true; go.textContent = 'Đang gửi…';
   try {
     const no = await submitEntry({name, org: $('iOrg').value, msg: $('iMsg').value});
@@ -390,7 +392,7 @@ $('f').addEventListener('submit', async ev => {
   }
   go.disabled = false; go.textContent = 'GỬI Ý TƯỞNG 🌿';
 });
-$('again').addEventListener('click', () => { $('f').reset(); $('cc').textContent = 0; $('fOk').hidden = true; $('fForm').hidden = false; $('iName').focus(); });
+$('again').addEventListener('click', () => { $('iMsg').value = ''; $('cc').textContent = 0; $('fOk').hidden = true; $('fForm').hidden = false; $('iMsg').focus(); });
 
 /* ================= ĐIỀU HƯỚNG & NÚT ================= */
 function setFinal(on){
@@ -413,11 +415,10 @@ const DN = ['Trần Minh Anh','Lê Hoàng Nam','Nguyễn Thu Hà','Phạm Quốc
 const DO = ['Lớp Việt Nam học 1','Doanh nghiệp đồng hành','Lớp Việt Nam học 2','Cựu sinh viên','Lớp Việt Nam học 3'];
 const DM = ['Mở thêm học phần thực tế tại doanh nghiệp.','Lập câu lạc bộ tiếng Việt cho sinh viên quốc tế.','Kết nối cựu sinh viên làm cố vấn nghề nghiệp.','Tăng các chuyến điền dã tìm hiểu văn hoá địa phương.','Hợp tác trao đổi sinh viên với các trường nước ngoài.'];
 function addDemo(){ const k = demo.length; demo.push(norm({name: DN[k % DN.length], org: DO[k % DO.length], msg: DM[k % DM.length]}, 'demo' + Date.now() + k)); recompute(); }
-$('btnDemo').addEventListener('click', addDemo);
 addEventListener('keydown', e => {
   if (view !== 'display' || e.target.closest('input,textarea')) return;
   const k = e.key.toLowerCase();
-  if (k === 't') $('btnFinal').click(); else if (k === 'f') $('btnFull').click(); else if (k === 'd') addDemo();
+  if (k === 't') $('btnFinal').click(); else if (k === 'f') $('btnFull').click();
 });
 
 /* mã QR */

@@ -12,7 +12,6 @@ export default function Page() {
           <h1><span id="cfgT1"></span> <em id="cfgT2"></em></h1>
           <div className="sub" id="sub"></div>
           <div className="tools">
-            <button className="tbtn" id="btnDemo" title="Thêm một chiếc lá thử để xem hiệu ứng (phím D)">＋ Lá thử</button>
             <button className="tbtn" id="btnFinal" title="Phím T">Tổng kết</button>
             <button className="tbtn" id="btnFull" title="Phím F">⛶</button>
             <div className="live" id="live"><i></i><span id="liveT">ĐANG KẾT NỐI</span></div>
@@ -55,7 +54,7 @@ export default function Page() {
             <label htmlFor="iName">Họ và tên <i>*</i></label>
             <input id="iName" maxLength={40} autoComplete="name" placeholder="Nguyễn Văn A" />
             <label htmlFor="iOrg">Lớp (hoặc tên doanh nghiệp)</label>
-            <input id="iOrg" maxLength={70} autoComplete="organization" placeholder="VD: lớp của bạn hoặc tên doanh nghiệp" />
+            <input id="iOrg" maxLength={70} autoComplete="organization" placeholder="VD: tên lớp hoặc tên công ty" />
             <label htmlFor="iMsg">Ý tưởng / góp ý của bạn <i>*</i></label>
             <textarea id="iMsg" maxLength={300} placeholder="Bạn muốn Khoa Việt Nam học làm gì để ngày càng vươn cao?"></textarea>
             <div className="hint"><span id="cc">0</span>/300</div>
