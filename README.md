@@ -1,0 +1,34 @@
+# Cây Ý Tưởng — Khoa Việt Nam học
+
+Next.js + Neon. Màn hình lớn hiển thị cây; điện thoại quét QR để gửi ý tưởng.
+
+## Chạy
+
+1. Tạo project trên Neon, chạy `db/schema.sql` trong SQL Editor.
+2. `cp .env.example .env.local` rồi điền `DATABASE_URL`.
+3. `npm install && npm run dev` → mở http://localhost:3000
+4. `npm test` — kiểm tra API từ chối dữ liệu xấu (không cần database)
+
+## Đường dẫn
+
+- `/` hoặc `/#cay` — màn hình lớn (phím **D** lá thử, **T** tổng kết, **F** toàn màn hình)
+- `/#ky` — form gửi ý tưởng (QR trỏ vào đây; điện thoại < 640px tự vào form)
+- `/#tong-ket` — màn tổng kết, `/#demo` — tự thêm lá thử
+
+## Trong lúc sự kiện
+
+- **Ẩn ý tưởng không phù hợp** (Neon > SQL Editor), màn hình tự cập nhật sau ~3 giây:
+  `update leaves set hidden = true where id = 12;` (hiện lại: `= false`). Xem id: `select id, name, msg from leaves order by id desc;`
+- **Chống spam:** mỗi IP gửi tối đa 30 ý tưởng/phút (rộng vì cả hội trường chung wifi). Dựa vào header `x-forwarded-for` mà Vercel tự ghi; deploy nơi khác thì phải kiểm tra host có ghi đè header này không.
+- Điện thoại mất mạng rồi bấm gửi lại: server nhận ra cùng một lần gửi (cột `cid`), không tạo lá trùng.
+- Cây có 86 chỗ treo lá có tên; từ lá thứ 87, lá mới thay lá cũ ở cùng chỗ (số đếm vẫn đủ).
+- Đã đổi `db/schema.sql`? Chạy lại cả file — các lệnh đều an toàn khi chạy nhiều lần.
+
+QR lấy theo địa chỉ đang mở màn hình lớn, nên hãy mở bằng domain đã deploy (không phải localhost) để điện thoại quét được.
+
+## Cấu trúc
+
+- `app/page.jsx`, `app/globals.css` — giao diện (giữ nguyên từ bản HTML gốc)
+- `public/qrcode.js` — thư viện vẽ QR (qrcode-generator 1.4.4), để sẵn trên server cho khỏi phụ thuộc CDN
+- `public/tree.js` — hiệu ứng cây + gọi API; sửa nội dung chữ ở `CONFIG` đầu file
+- `app/api/leaves/route.js` — `GET` danh sách, `POST` gửi ý tưởng
