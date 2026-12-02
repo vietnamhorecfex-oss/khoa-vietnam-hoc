@@ -5,7 +5,7 @@ Next.js + Neon. Màn hình lớn hiển thị cây; điện thoại quét QR đ�
 ## Chạy
 
 1. Tạo project trên Neon, chạy `db/schema.sql` trong SQL Editor.
-2. `cp .env.example .env.local` rồi điền `DATABASE_URL`.
+2. `cp .env.example .env.local` rồi điền `DATABASE_URL` và `ADMIN_KEY` (mật khẩu trang quản trị).
 3. `npm install && npm run dev` → mở http://localhost:3000
 4. `npm test` — kiểm tra API từ chối dữ liệu xấu (không cần database)
 
@@ -13,11 +13,12 @@ Next.js + Neon. Màn hình lớn hiển thị cây; điện thoại quét QR đ�
 
 - `/` hoặc `/#cay` — màn hình lớn (phím **T** tổng kết, **F** toàn màn hình; rê chuột lên đầu trang để hiện nút)
 - `/#ky` — form gửi ý tưởng (QR trỏ vào đây; điện thoại < 640px tự vào form)
+- `/admin` — trang quản trị: xem ý tưởng mới, bấm **Ẩn** / **Hiện lại** (cần `ADMIN_KEY`; chưa đặt thì không ai vào được)
 - `/#tong-ket` — màn tổng kết, `/#demo` — tự thêm lá thử
 
 ## Trong lúc sự kiện
 
-- **Ẩn ý tưởng không phù hợp** (Neon > SQL Editor), màn hình tự cập nhật sau ~3 giây:
+- **Ẩn ý tưởng không phù hợp:** mở `/admin` trên điện thoại người trực, bấm **Ẩn**. Hoặc dùng Neon > SQL Editor, màn hình tự cập nhật sau ~3 giây:
   `update leaves set hidden = true where id = 12;` (hiện lại: `= false`). Xem id: `select id, name, msg from leaves order by id desc;`
 - **Chống spam:** mỗi IP gửi tối đa 30 ý tưởng/phút (rộng vì cả hội trường chung wifi). Dựa vào header `x-forwarded-for` mà Vercel tự ghi; deploy nơi khác thì phải kiểm tra host có ghi đè header này không.
 - Điện thoại mất mạng rồi bấm gửi lại: server nhận ra cùng một lần gửi (cột `cid`), không tạo lá trùng.
