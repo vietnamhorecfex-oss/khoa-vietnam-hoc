@@ -22,3 +22,23 @@ test('trang quản trị từ chối khi sai hoặc thiếu mật khẩu, kể c
   }
   assert.equal((await SET(req(encodeURIComponent('mật-khẩu'), '{"id":"1; drop table","hidden":true}'))).status, 400);
 });
+
+test('chữ giao diện: giá trị đã lưu đè mặc định, bỏ qua khoá lạ và chuỗi rỗng', async () => {
+  const { merge, DEFAULTS, rich } = await import('../lib/texts.js');
+  const t = merge({ org: 'NGÀNH MỚI', sub: '   ', hack: 'x' });
+  assert.equal(t.org, 'NGÀNH MỚI');
+  assert.equal(t.sub, DEFAULTS.sub);
+  assert.equal('hack' in t, false);
+  assert.deepEqual(rich('Quét **mã**\nxong'), [[['Quét ', false], ['mã', true]], [['xong', false]]]);
+});
+
+test('sửa chữ giao diện: cần mật khẩu, chỉ nhận mục có sẵn và nội dung là chữ', async () => {
+  const { GET, PUT } = await import('../app/api/admin/texts/route.js');
+  const req = (key, body) => new Request('http://x/api/admin/texts', { method: body ? 'PUT' : 'GET', headers: key == null ? {} : { 'x-admin-key': key }, body });
+  process.env.ADMIN_KEY = 'mật-khẩu';
+  const ok = encodeURIComponent('mật-khẩu');
+  assert.equal((await GET(req('sai'))).status, 401);
+  assert.equal((await PUT(req(null, '{"org":"x"}'))).status, 401);
+  for (const body of ['{"khong_co":"x"}', '{"org":5}', '{"org":["x"]}', '[]', 'null', 'không phải json', JSON.stringify({ org: 'a'.repeat(501) }), '{"__proto__":"x"}'])
+    assert.equal((await PUT(req(ok, body))).status, 400, body);
+});

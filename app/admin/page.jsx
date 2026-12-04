@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { FIELDS, DEFAULTS, MAX_LEN } from '../../lib/texts.js';
 
 const box = { position: 'fixed', inset: 0, overflow: 'auto', background: '#eef4ee', color: '#12301c', padding: '20px 14px 40px' };
 const btn = { border: 0, borderRadius: 99, padding: '10px 16px', fontWeight: 700, fontSize: 15, cursor: 'pointer' };
@@ -9,24 +10,25 @@ export default function Admin() {
   const [key, setKey] = useState(null); // null = chưa đọc xong mật khẩu đã lưu
   const [rows, setRows] = useState([]);
   const [msg, setMsg] = useState('');
+  const [tab, setTab] = useState('ideas');
 
   useEffect(() => setKey(localStorage.getItem('adminKey') || ''), []);
 
-  async function call(body) {
-    const r = await fetch('/api/admin', { method: body ? 'POST' : 'GET', cache: 'no-store',
+  async function call(body, path = '/api/admin', method = body ? 'POST' : 'GET') {
+    const r = await fetch(path, { method, cache: 'no-store',
       headers: { 'x-admin-key': encodeURIComponent(key),  // header không chứa được chữ có dấu
       'content-type': 'application/json' }, body: body && JSON.stringify(body) }).catch(() => null);
     if (r?.status === 401) { localStorage.removeItem('adminKey'); setKey(''); setMsg('Sai mật khẩu.'); return; }
-    if (!r?.ok) { setMsg('Mất kết nối, đang thử lại…'); return; }
+    if (!r?.ok) { setMsg((r && (await r.json().catch(() => null))?.error) || 'Mất kết nối, đang thử lại…'); return; }
     setMsg(''); return r.json();
   }
 
   useEffect(() => {
-    if (!key) return;
+    if (!key || tab !== 'ideas') return;
     const load = () => call().then(d => d && setRows(d));
     load(); const t = setInterval(load, 3000);
     return () => clearInterval(t);
-  }, [key]);
+  }, [key, tab]);
 
   async function toggle(row) {
     const d = await call({ id: row.id, hidden: !row.hidden });
@@ -50,10 +52,17 @@ export default function Admin() {
     <main style={box}>
       <div style={{ maxWidth: 640, margin: 'auto' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-          <h1 style={{ fontSize: 20 }}>Quản trị · {shown} đang hiện, {rows.length - shown} đã ẩn</h1>
+          <h1 style={{ fontSize: 20 }}>{tab === 'ideas' ? `Quản trị · ${shown} đang hiện, ${rows.length - shown} đã ẩn` : 'Quản trị · Nội dung'}</h1>
           <button style={{ ...btn, background: '#fff' }} onClick={() => { localStorage.removeItem('adminKey'); setKey(''); }}>Thoát</button>
         </div>
+        <nav style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          {[['ideas', 'Ý tưởng'], ['texts', 'Nội dung']].map(([k, l]) => (
+            <button key={k} aria-pressed={tab === k} style={{ ...btn, background: tab === k ? '#12301c' : '#fff', color: tab === k ? '#fff' : '#12301c' }}
+              onClick={() => { setMsg(''); setTab(k); }}>{l}</button>
+          ))}
+        </nav>
         <p role="status" style={{ color: '#b3261e', minHeight: '1.2em' }}>{msg}</p>
+        {tab === 'texts' ? <Texts call={call} /> : <>
         {!rows.length && <p>Chưa có ý tưởng nào.</p>}
         <ul style={{ listStyle: 'none', display: 'grid', gap: 10 }}>
           {rows.map(r => (
@@ -68,7 +77,57 @@ export default function Admin() {
             </li>
           ))}
         </ul>
+        </>}
       </div>
     </main>
+  );
+}
+
+// Sửa mọi chữ trên giao diện. Ô giữ nguyên chữ mặc định thì không lưu gì; xoá trắng ô = về mặc định.
+function Texts({ call }) {
+  const [saved, setSaved] = useState(null);
+  const [draft, setDraft] = useState({});
+  const [note, setNote] = useState('');
+
+  const reset = d => { setSaved(d); setDraft({ ...DEFAULTS, ...d }); };
+  useEffect(() => { call(undefined, '/api/admin/texts').then(d => d && reset(d)); }, []);
+  if (!saved) return <p>Đang tải…</p>;
+
+  const cur = k => saved[k] ?? DEFAULTS[k];
+  const changed = Object.keys(DEFAULTS).filter(k => draft[k].trim() !== cur(k));
+  async function save() {
+    setNote('');
+    const d = await call(Object.fromEntries(changed.map(k => [k, draft[k]])), '/api/admin/texts', 'PUT');
+    if (d) { reset(d); setNote('Đã lưu. Màn hình lớn tự cập nhật trong khoảng 10 giây; điện thoại thấy khi mở lại trang.'); }
+  }
+
+  const area = { font: 'inherit', fontSize: 15, width: '100%', padding: 10, borderRadius: 10, border: '1.5px solid #cfe0d1', resize: 'vertical' };
+  return (
+    <div style={{ display: 'grid', gap: 18 }}>
+      <p style={{ color: '#4f6b57' }}>Viết <b>**chữ**</b> để in đậm, xuống dòng bằng Enter. Xoá trắng một ô để dùng lại chữ mặc định.</p>
+      {FIELDS.map(([group, fields]) => (
+        <section key={group} style={{ background: '#fff', borderRadius: 16, padding: 14, display: 'grid', gap: 12 }}>
+          <h2 style={{ fontSize: 17 }}>{group}</h2>
+          {fields.map(([k, label, def]) => (
+            <div key={k} style={{ display: 'grid', gap: 4 }}>
+              <label htmlFor={'t-' + k} style={{ fontWeight: 600, fontSize: 14 }}>
+                {label} {draft[k].trim() !== cur(k) ? <span style={{ color: '#b36b00' }}>· chưa lưu</span> : saved[k] != null && <span style={{ color: '#1f6d3f' }}>· đã sửa</span>}
+              </label>
+              <textarea id={'t-' + k} rows={Math.max(1, def.split('\n').length, Math.ceil(def.length / 60))} maxLength={MAX_LEN} style={area}
+                value={draft[k]} placeholder={def} onChange={e => setDraft(d => ({ ...d, [k]: e.target.value }))} />
+              {saved[k] != null && <button type="button" style={{ ...btn, justifySelf: 'start', padding: '4px 10px', fontSize: 13, background: '#eef4ee' }}
+                onClick={() => setDraft(d => ({ ...d, [k]: def }))}>Về mặc định</button>}
+            </div>
+          ))}
+        </section>
+      ))}
+      <div style={{ position: 'sticky', bottom: 0, background: '#eef4ee', padding: '10px 0', display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button style={{ ...btn, background: changed.length ? '#b9f078' : '#dfe8df' }} disabled={!changed.length} onClick={save}>
+          {changed.length ? `Lưu ${changed.length} thay đổi` : 'Không có thay đổi'}
+        </button>
+        {changed.length > 0 && <button style={{ ...btn, background: '#fff' }} onClick={() => reset(saved)}>Huỷ</button>}
+        <span role="status" style={{ color: '#1f6d3f' }}>{note}</span>
+      </div>
+    </div>
   );
 }

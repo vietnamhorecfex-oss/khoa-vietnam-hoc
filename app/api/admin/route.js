@@ -1,15 +1,6 @@
-import { neon } from '@neondatabase/serverless';
-import { timingSafeEqual } from 'node:crypto';
+import { db, allowed, deny } from '../../../lib/db.js';
 
 export const dynamic = 'force-dynamic';
-const db = () => neon(process.env.DATABASE_URL);
-
-// Chưa đặt ADMIN_KEY thì từ chối tất cả; so sánh thời gian hằng để không đoán dần được mật khẩu
-function allowed(req) {
-  const want = Buffer.from(encodeURIComponent(process.env.ADMIN_KEY || '')), got = Buffer.from(req.headers.get('x-admin-key') || '');
-  return want.length > 0 && want.length === got.length && timingSafeEqual(want, got);
-}
-const deny = () => Response.json({ error: 'Sai mật khẩu' }, { status: 401 });
 
 export async function GET(req) {
   if (!allowed(req)) return deny();
