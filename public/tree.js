@@ -1,18 +1,28 @@
-/* ================= CẤU HÌNH — sửa nội dung tại đây ================= */
+/* ================= CẤU HÌNH ================= */
+// Chữ trên giao diện: sửa ở /admin > Nội dung (mặc định trong lib/texts.js). Trang nhúng sẵn vào #texts.
 const CONFIG = {
-  org:    'KHOA VIỆT NAM HỌC',
-  title1: 'CHUNG TAY KẾT NỐI,',
-  title2: 'Đưa Việt Nam học vươn xa',
-  sub:    'Mỗi ý tưởng là một chiếc lá — cùng vun đắp Khoa Việt Nam học vươn cao',
-  thanks: 'Trân trọng cảm ơn thầy cô, sinh viên và doanh nghiệp đã góp ý tưởng xây dựng Khoa 🌿',
   fullAt: 60          // số người tham gia để cả tán cây sáng hết
 };
 
 const $ = id => document.getElementById(id);
-$('cfgOrg').textContent = $('fOrg').textContent = CONFIG.org;
-$('cfgT1').textContent = $('fT1').textContent = CONFIG.title1;
-$('cfgT2').textContent = $('fT2').textContent = CONFIG.title2;
-$('sub').textContent = CONFIG.sub;
+let T = JSON.parse($('texts').textContent);
+// bản chép của rich() trong lib/texts.js: **đậm** và xuống dòng, dựng bằng DOM nên không chèn được HTML
+function setRich(node, s){
+  node.textContent = '';
+  String(s).split('\n').forEach((line, i) => {
+    if (i) node.append(document.createElement('br'));
+    line.split('**').forEach((t, j) => { if (!t) return; if (j % 2){ const b = document.createElement('b'); b.textContent = t; node.append(b); } else node.append(t); });
+  });
+}
+// admin sửa chữ → màn hình lớn tự cập nhật, không cần tải lại
+function applyTexts(next){
+  if (JSON.stringify(next) === JSON.stringify(T)) return;
+  T = next; document.title = T.pageTitle;
+  document.querySelectorAll('[data-t]').forEach(n => setRich(n, T[n.dataset.t]));
+  document.querySelectorAll('[data-tp]').forEach(n => n.placeholder = T[n.dataset.tp]);
+  if (!$('go').disabled) $('go').textContent = T.btnSend;
+  setFinal(isFinal); setLive(T[liveKey], liveKey === 'liveOff'); renderUI();
+}
 
 /* ================= DỰNG CÂY ================= */
 const NS = 'http://www.w3.org/2000/svg';
@@ -298,7 +308,7 @@ requestAnimationFrame(frame);
 /* ================= DỮ LIỆU ================= */
 let remote = [], demo = [], entries = [], inited = false, shown = new Set(), queue = [], busy = false;
 const clean = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
-function norm(o, id){ return {id, name: clean(o.name, 40) || 'Ẩn danh', org: clean(o.org, 70), msg: clean(o.msg, 300)}; }
+function norm(o, id){ return {id, name: clean(o.name, 40) || T.anon, org: clean(o.org, 70), msg: clean(o.msg, 300)}; }
 
 function recompute(){
   const all = remote.concat(demo);   // server đã xếp theo id, khớp "Lá số" trên điện thoại
@@ -326,7 +336,7 @@ function pump(){
 let toastT;
 function toast(e){
   const t = $('toast'); t.textContent = '';
-  const b = document.createElement('b'); b.textContent = e.name; t.append('🌿 ', b, ' vừa góp một ý tưởng');
+  const b = document.createElement('b'); b.textContent = e.name; t.append('🌿 ', b, ' ' + T.toast);
   if (e.msg){ const s = document.createElement('span'); s.textContent = '“' + e.msg + '”'; t.append(s); }
   t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4800);
 }
@@ -336,7 +346,7 @@ function renderUI(){
   $('empty').hidden = n > 0; $('totalN').textContent = n;
   const num = $('num'); num.textContent = n; if (n !== lastN && lastN >= 0){ num.classList.remove('bump'); void num.offsetWidth; num.classList.add('bump'); }
   const list = $('list'); list.textContent = '';
-  if (!n){ const li = document.createElement('div'); li.className = 'none'; li.textContent = 'Chưa có ý tưởng nào — quét mã QR để gửi ý tưởng đầu tiên.'; list.append(li); }
+  if (!n){ const li = document.createElement('div'); li.className = 'none'; li.textContent = T.boardEmpty; list.append(li); }
   entries.slice(-3).reverse().forEach((e, k) => {
     const li = document.createElement('li'); if (k === 0 && n !== lastN && lastN >= 0) li.classList.add('new');
     const bd = document.createElement('div'); bd.className = 'badge'; bd.style.setProperty('--c', colorOf(e)); bd.textContent = entries.indexOf(e) + 1;
@@ -350,6 +360,7 @@ function renderUI(){
 }
 
 /* dữ liệu: Neon qua /api/leaves */
+let liveKey = 'liveWait';
 function setLive(txt, warn){ $('liveT').textContent = txt; $('live').classList.toggle('local', !!warn); }
 let sig = '';
 async function load(){
@@ -357,12 +368,16 @@ async function load(){
   try {
     const r = await fetch('/api/leaves', {cache: 'no-store'}); if (!r.ok) throw r.status;
     const rows = await r.json(), s = rows.map(o => o.id).join();   // đổi khi có lá mới hoặc lá bị ẩn
-    setLive('TRỰC TIẾP');
+    liveKey = 'liveOn'; setLive(T.liveOn);
     if (s !== sig){ sig = s; remote = rows.map(o => norm(o, o.id)); recompute(); }
-  } catch(e){ setLive('MẤT KẾT NỐI', true); }
+  } catch(e){ liveKey = 'liveOff'; setLive(T.liveOff, true); }
 }
 // shortcut: thăm dò 3 giây/lần, tải lại cả danh sách; đủ cho một màn hình sự kiện vài trăm ý tưởng, nếu cần nhiều hơn thì chuyển sang ?after=id hoặc websocket
-function initData(){ load(); setInterval(load, 3000); }
+async function loadTexts(){
+  if (view !== 'display') return;
+  try { const r = await fetch('/api/texts', {cache: 'no-store'}); if (r.ok) applyTexts(await r.json()); } catch(e){}
+}
+function initData(){ load(); setInterval(load, 3000); setInterval(loadTexts, 10000); }
 let cid = '';   // giữ nguyên khi gửi lại sau lỗi mạng để server nhận ra; sửa nội dung thì thành lần gửi mới
 async function submitEntry(o){
   cid = cid || Date.now().toString(36) + Math.random().toString(36).slice(2);
@@ -380,24 +395,24 @@ $('iMsg').addEventListener('input', e => $('cc').textContent = e.target.value.le
 $('f').addEventListener('submit', async ev => {
   ev.preventDefault();
   const name = clean($('iName').value, 40), err = $('err'), go = $('go');
-  if (!name) return need('iName', 'Vui lòng nhập họ và tên.');
-  if (!clean($('iMsg').value, 300)) return need('iMsg', 'Vui lòng nhập ý tưởng của bạn.');
-  err.textContent = ''; go.disabled = true; go.textContent = 'Đang gửi…';
+  if (!name) return need('iName', T.errName);
+  if (!clean($('iMsg').value, 300)) return need('iMsg', T.errMsg);
+  err.textContent = ''; go.disabled = true; go.textContent = T.sending;
   try {
     const no = await submitEntry({name, org: $('iOrg').value, msg: $('iMsg').value});
     $('okName').textContent = name; $('okOrg').textContent = clean($('iOrg').value, 70); $('okNo').textContent = '#' + no;
     $('fForm').hidden = true; $('fOk').hidden = false; scrollTo(0, 0);
   } catch(e){
-    err.textContent = e === 429 ? 'Bạn gửi hơi nhanh, vui lòng thử lại sau một phút.' : 'Chưa gửi được. Vui lòng kiểm tra mạng và thử lại.';
+    err.textContent = e === 429 ? T.errFast : T.errNet;
   }
-  go.disabled = false; go.textContent = 'GỬI Ý TƯỞNG 🌿';
+  go.disabled = false; go.textContent = T.btnSend;
 });
 $('again').addEventListener('click', () => { $('iMsg').value = ''; $('cc').textContent = 0; $('fOk').hidden = true; $('fForm').hidden = false; $('iMsg').focus(); });
 
 /* ================= ĐIỀU HƯỚNG & NÚT ================= */
 function setFinal(on){
   isFinal = on; document.body.classList.toggle('final', on);
-  $('sub').textContent = on ? CONFIG.thanks : CONFIG.sub; $('btnFinal').textContent = on ? 'Quay lại' : 'Tổng kết';
+  $('sub').textContent = on ? T.thanks : T.sub; $('btnFinal').textContent = on ? T.btnBack : T.btnFinal;
 }
 let demoT = 0;
 function route(){
