@@ -3,8 +3,8 @@ const CONFIG = {
   org:    'KHOA VIỆT NAM HỌC',
   title1: 'CHUNG TAY KẾT NỐI,',
   title2: 'Đưa Việt Nam học vươn xa',
-  sub:    'Mỗi ý tưởng là một chiếc lá — cùng vun đắp Khoa Việt Nam học vươn cao',
-  thanks: 'Trân trọng cảm ơn thầy cô, sinh viên và doanh nghiệp đã góp ý tưởng xây dựng Khoa 🌿',
+  sub:    'Mỗi ý tưởng là một chiếc lá — cùng vun đắp ngành Việt Nam học vươn cao',
+  thanks: 'Trân trọng cảm ơn thầy cô, sinh viên và doanh nghiệp đã góp ý tưởng xây dựng ngành 🌿',
   fullAt: 60          // số người tham gia để cả tán cây sáng hết
 };
 

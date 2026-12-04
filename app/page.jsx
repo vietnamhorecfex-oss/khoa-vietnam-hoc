@@ -34,13 +34,13 @@ export default function Page() {
 
           <div className="col r">
             <div className="card board">
-              <div className="bh2"><b className="num" id="num">0</b><span>ý tưởng<br />xây dựng Khoa</span></div>
+              <div className="bh2"><b className="num" id="num">0</b><span>ý tưởng<br />xây dựng ngành</span></div>
               <ul id="list"></ul>
             </div>
           </div>
         </div>
 
-        <div className="total"><strong id="totalN">0</strong><span>ý tưởng đã được gửi gắm để xây dựng Khoa Việt Nam học</span></div>
+        <div className="total"><strong id="totalN">0</strong><span>ý tưởng đã được gửi gắm để xây dựng ngành Việt Nam học</span></div>
       </div>
 
       {/* ================= FORM ĐIỆN THOẠI ================= */}
@@ -56,7 +56,7 @@ export default function Page() {
             <label htmlFor="iOrg">Lớp (hoặc tên doanh nghiệp)</label>
             <input id="iOrg" maxLength={70} autoComplete="organization" placeholder="VD: tên lớp hoặc tên công ty" />
             <label htmlFor="iMsg">Ý tưởng / góp ý của bạn <i>*</i></label>
-            <textarea id="iMsg" maxLength={300} placeholder="Bạn muốn Khoa Việt Nam học làm gì để ngày càng vươn cao?"></textarea>
+            <textarea id="iMsg" maxLength={300} placeholder="Bạn muốn ngành Việt Nam học làm gì để ngày càng vươn cao?"></textarea>
             <div className="hint"><span id="cc">0</span>/300</div>
             <div className="err" id="err" role="alert"></div>
             <button className="go" id="go" type="submit">GỬI Ý TƯỞNG 🌿</button>

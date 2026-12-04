@@ -1,4 +1,4 @@
-# Cây Ý Tưởng — Khoa Việt Nam học
+# Cây Ý Tưởng — Ngành Việt Nam học
 
 Next.js + Neon. Màn hình lớn hiển thị cây; điện thoại quét QR để gửi ý tưởng.
 
