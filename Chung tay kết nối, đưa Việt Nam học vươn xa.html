@@ -273,10 +273,10 @@ body.final .total span{margin-left:0;display:block;max-width:22vw}
       <label for="iOrg">Lớp (hoặc tên doanh nghiệp)</label>
       <input id="iOrg" maxlength="70" autocomplete="organization" placeholder="VD: lớp của bạn hoặc tên doanh nghiệp">
       <label for="iMsg">Ý tưởng / góp ý của bạn <i>*</i></label>
-      <textarea id="iMsg" maxlength="300" placeholder="Bạn muốn ngành Việt Nam học làm gì để ngày càng vươn cao?"></textarea>
+      <textarea id="iMsg" maxlength="300" placeholder="Bạn sẽ đồng hành cùng sự phát triển của ngành VNH nhé"></textarea>
       <div class="hint"><span id="cc">0</span>/300</div>
       <div class="err" id="err" role="alert"></div>
-      <button class="go" id="go" type="submit">GỬI Ý TƯỞNG 🌿</button>
+      <button class="go" id="go" type="submit">TÔI ĐỒNG Ý</button>
     </form>
     <div class="fnote" id="fNote"></div>
   </div>
@@ -707,7 +707,7 @@ $('f').addEventListener('submit', async ev => {
   } catch(e){
     err.textContent = e && e.code === 'invalid_argument' ? 'Tài khoản của bạn chưa có quyền gửi trên trang này.' : 'Chưa gửi được. Vui lòng kiểm tra mạng và thử lại.';
   }
-  go.disabled = false; go.textContent = 'GỬI Ý TƯỞNG 🌿';
+  go.disabled = false; go.textContent = 'TÔI ĐỒNG Ý';
 });
 $('again').addEventListener('click', () => { $('f').reset(); $('cc').textContent = 0; $('fOk').hidden = true; $('fForm').hidden = false; $('iName').focus(); });
 
