@@ -14,7 +14,7 @@ Next.js + Neon. Màn hình lớn hiển thị cây; điện thoại quét QR đ�
 - `/` hoặc `/#cay` — màn hình lớn (phím **T** tổng kết, **F** toàn màn hình; rê chuột lên đầu trang để hiện nút)
 - `/#ky` — form gửi ý tưởng (QR trỏ vào đây; điện thoại < 640px tự vào form)
 - `/admin` — trang quản trị (cần `ADMIN_KEY`; chưa đặt thì không ai vào được):
-  - tab **Ý tưởng**: xem ý tưởng mới, bấm **Ẩn** / **Hiện lại**; bấm **Xoá** để xoá hẳn (có hỏi lại, không khôi phục được)
+  - tab **Ý tưởng**: xem ý tưởng mới, bấm **Ẩn** / **Hiện lại**; bấm **Xoá** để xoá hẳn (có hỏi lại, không khôi phục được); bấm **Xuất file Excel** để tải toàn bộ danh sách (họ tên, lớp/doanh nghiệp, ý tưởng, thời gian, trạng thái) dạng CSV
   - tab **Nội dung**: sửa mọi chữ trên giao diện (tiêu đề, nút, nhãn form, thông báo lỗi…). `**chữ**` = in đậm, Enter = xuống dòng; xoá trắng ô = về mặc định. Màn hình lớn tự cập nhật sau ~10 giây
 - `/#tong-ket` — màn tổng kết, `/#demo` — tự thêm lá thử
 

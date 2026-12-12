@@ -47,3 +47,10 @@ test('sửa chữ giao diện: cần mật khẩu, chỉ nhận mục có sẵn 
   for (const body of ['{"khong_co":"x"}', '{"org":5}', '{"org":["x"]}', '[]', 'null', 'không phải json', JSON.stringify({ org: 'a'.repeat(501) }), '{"__proto__":"x"}'])
     assert.equal((await PUT(req(ok, body))).status, 400, body);
 });
+
+test('xuất file cần mật khẩu', async () => {
+  const { GET } = await import('../app/api/admin/export/route.js');
+  process.env.ADMIN_KEY = 'mật-khẩu';
+  for (const k of [null, '', 'sai'])
+    assert.equal((await GET(new Request('http://x/api/admin/export', { headers: k == null ? {} : { 'x-admin-key': k } }))).status, 401, String(k));
+});

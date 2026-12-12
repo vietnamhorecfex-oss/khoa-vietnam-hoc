@@ -30,6 +30,18 @@ export default function Admin() {
     return () => clearInterval(t);
   }, [key, tab]);
 
+  // Tải file CSV (mở bằng Excel); cần gửi mật khẩu trong header nên không dùng link thường
+  async function exportCsv() {
+    setMsg('Đang xuất file…');
+    const r = await fetch('/api/admin/export', { cache: 'no-store', headers: { 'x-admin-key': encodeURIComponent(key) } }).catch(() => null);
+    if (!r?.ok) { setMsg(r?.status === 401 ? 'Sai mật khẩu.' : 'Không xuất được file, thử lại sau.'); return; }
+    const url = URL.createObjectURL(await r.blob()), a = document.createElement('a');
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    a.href = url; a.download = `y-tuong-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.csv`;
+    document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    setMsg('');
+  }
+
   async function remove(row) {
     if (!confirm(`Xoá hẳn ý tưởng của ${row.name}?\n\n"${row.msg}"\n\nKhông khôi phục được. Muốn giữ lại thì bấm Ẩn.`)) return;
     const d = await call({ id: row.id }, '/api/admin', 'DELETE');
@@ -69,6 +81,7 @@ export default function Admin() {
         </nav>
         <p role="status" style={{ color: '#b3261e', minHeight: '1.2em' }}>{msg}</p>
         {tab === 'texts' ? <Texts call={call} /> : <>
+        <button style={{ ...btn, background: '#b9f078', marginBottom: 12 }} onClick={exportCsv}>⬇ Xuất file Excel (danh sách + nội dung)</button>
         {!rows.length && <p>Chưa có ý tưởng nào.</p>}
         <ul style={{ listStyle: 'none', display: 'grid', gap: 10 }}>
           {rows.map(r => (
