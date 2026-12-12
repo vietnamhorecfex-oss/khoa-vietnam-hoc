@@ -21,6 +21,11 @@ test('trang quản trị từ chối khi sai hoặc thiếu mật khẩu, kể c
     assert.equal((await SET(req(k, '{"id":1,"hidden":true}'))).status, 401, String(k));
   }
   assert.equal((await SET(req(encodeURIComponent('mật-khẩu'), '{"id":"1; drop table","hidden":true}'))).status, 400);
+  const { DELETE } = await import('../app/api/admin/route.js');
+  const del = (key, body) => DELETE(new Request('http://x/api/admin', { method: 'DELETE', headers: key == null ? {} : { 'x-admin-key': key }, body }));
+  for (const k of [null, '', 'sai']) assert.equal((await del(k, '{"id":1}')).status, 401, 'xoá cần mật khẩu: ' + k);
+  for (const body of ['{"id":"1; drop table"}', '{}', 'không phải json'])
+    assert.equal((await del(encodeURIComponent('mật-khẩu'), body)).status, 400, body);
 });
 
 test('chữ giao diện: giá trị đã lưu đè mặc định, bỏ qua khoá lạ và chuỗi rỗng', async () => {

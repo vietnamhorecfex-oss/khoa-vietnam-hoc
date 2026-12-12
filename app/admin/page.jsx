@@ -30,6 +30,12 @@ export default function Admin() {
     return () => clearInterval(t);
   }, [key, tab]);
 
+  async function remove(row) {
+    if (!confirm(`Xoá hẳn ý tưởng của ${row.name}?\n\n"${row.msg}"\n\nKhông khôi phục được. Muốn giữ lại thì bấm Ẩn.`)) return;
+    const d = await call({ id: row.id }, '/api/admin', 'DELETE');
+    if (d) setRows(rs => rs.filter(r => r.id !== d.id));
+  }
+
   async function toggle(row) {
     const d = await call({ id: row.id, hidden: !row.hidden });
     if (d) setRows(rs => rs.map(r => r.id === d.id ? { ...r, hidden: d.hidden } : r));
@@ -66,14 +72,17 @@ export default function Admin() {
         {!rows.length && <p>Chưa có ý tưởng nào.</p>}
         <ul style={{ listStyle: 'none', display: 'grid', gap: 10 }}>
           {rows.map(r => (
-            <li key={r.id} style={{ background: '#fff', borderRadius: 16, padding: 14, display: 'flex', gap: 12, alignItems: 'center', opacity: r.hidden ? .5 : 1 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
+            <li key={r.id} style={{ background: '#fff', borderRadius: 16, padding: 14, display: 'flex', gap: 12, alignItems: 'center' }}>
+              <div style={{ flex: 1, minWidth: 0, opacity: r.hidden ? .5 : 1 }}>
                 <b>{r.name}</b> <small style={{ color: '#4f6b57' }}>{r.org} · {hhmm(r.created_at)}</small>
                 <p style={{ marginTop: 4, overflowWrap: 'anywhere', textDecoration: r.hidden ? 'line-through' : 'none' }}>{r.msg}</p>
               </div>
-              <button style={{ ...btn, background: r.hidden ? '#e6f7e6' : '#fde2df', color: r.hidden ? '#1f6d3f' : '#b3261e' }} onClick={() => toggle(r)}>
-                {r.hidden ? 'Hiện lại' : 'Ẩn'}
-              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <button style={{ ...btn, background: r.hidden ? '#e6f7e6' : '#fde2df', color: r.hidden ? '#1f6d3f' : '#b3261e' }} onClick={() => toggle(r)}>
+                  {r.hidden ? 'Hiện lại' : 'Ẩn'}
+                </button>
+                <button style={{ ...btn, background: '#b3261e', color: '#fff' }} onClick={() => remove(r)}>Xoá</button>
+              </div>
             </li>
           ))}
         </ul>
